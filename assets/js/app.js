@@ -863,21 +863,6 @@
                 const rio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); rio.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
                 document.querySelectorAll('.block, .cta-band, .devlog').forEach(x => { x.classList.add('reveal'); rio.observe(x); });
             }
-            document.getElementById('term-open-link').addEventListener('click', openTerm);
-            document.addEventListener('keydown', (e) => {
-                const inTerm = document.activeElement && document.activeElement.id === 'term-in';
-                const typing = e.target.closest && e.target.closest('input, textarea, [contenteditable="true"]');
-                if (e.key === '`' && (inTerm || !typing)) { e.preventDefault(); document.getElementById('term').classList.contains('open') ? closeTerm() : openTerm(); }
-            });
-            document.getElementById('term-in').addEventListener('keydown', (e) => {
-                if (e.key !== 'Enter') return;
-                const raw = e.target.value.trim(); e.target.value = ''; if (!raw) return;
-                termSay('C:\\PEEMCN25> ' + raw);
-                const [cmd, ...args] = raw.split(/\s+/);
-                const fn = TERM_CMDS[cmd.toLowerCase()];
-                const out = fn ? fn(args.join(' ')) : `'${raw}' is not recognized. type "help"`;
-                if (out) termSay(out);
-            });
             renderSkills(false);
             loadVisitCount();
             initPhotos();
@@ -925,7 +910,7 @@
                 if (document.getElementById('award-modal').classList.contains('open')) { closeAward(); return; }
                 if (document.getElementById('photo-lightbox').classList.contains('open')) { photoLightbox(false); return; }
                 document.getElementById('cal-modal').style.display = 'none';
-                closeGallery(); closePreview(); closeTerm();
+                closeGallery(); closePreview();
                 ['login-modal', 'create-user-modal', 'secret-modal'].forEach(id => { document.getElementById(id).style.display = 'none'; });
             });
 
@@ -974,25 +959,6 @@
         }
 
         try { localStorage.removeItem('peem_crt'); } catch (e) {}
-        // 9c. Terminal (easter egg)
-        const TERM_TABS = { home: 'home', projects: 'projects', schedule: 'schedule', files: 'archive', archive: 'archive', about: 'about', contact: 'contact' };
-        function termVisibleProjects() { return projectData.filter(p => { const l = safeUrl(p.url); return l && l !== 'https:///' && p.name !== 'NEW_PROJECT.EXE'; }); }
-        const TERM_CMDS = {
-            help: () => (lang === 'en' ? 'Commands' : 'คำสั่ง') + ': help · whoami · projects · open <n> · skills · goto <home|projects|schedule|files|about|contact> · date · clear · exit',
-            whoami: () => 'PEEM — Computer Engineering student · builds web, games & IoT',
-            projects: () => termVisibleProjects().map((p, i) => `[${i + 1}] ${String(p.name).padEnd(22)} ${safeUrl(p.url)}`).join('\n') || 'NO PROJECTS.',
-            open: (a) => { const p = termVisibleProjects()[parseInt(a, 10) - 1]; if (!p) return 'usage: open <number>  (ดูเลขจาก "projects")'; window.open(safeUrl(p.url), '_blank', 'noopener'); return 'OPENING ' + p.name + ' ...'; },
-            skills: () => skillLines().map(l => { const m = /^(.*?)[\s:]+(\d{1,3})\s*%?$/.exec(l); if (!m) return l; const v = Math.min(100, +m[2]); return `${m[1].trim().padEnd(14)} ${'█'.repeat(Math.round(v / 10))}${'░'.repeat(10 - Math.round(v / 10))} ${v}%`; }).join('\n'),
-            goto: (a) => { const t = TERM_TABS[String(a || '').toLowerCase()]; if (!t) return 'usage: goto <home|projects|schedule|files|about|contact>'; if (t === 'projects') goProjects(null); else switchTab(null, t); return 'CD ' + t.toUpperCase(); },
-            date: () => new Date().toString(),
-            clear: () => { document.getElementById('term-out').textContent = ''; return null; },
-            exit: () => { closeTerm(); return null; },
-            sudo: () => 'nice try. 😏 this incident will be reported.',
-        };
-        function termSay(t) { const o = document.getElementById('term-out'); o.textContent += t + '\n'; o.scrollTop = o.scrollHeight; }
-        function openTerm() { const t = document.getElementById('term'); t.classList.add('open'); if (!document.getElementById('term-out').textContent) termSay('PEEMCN25 DOS v2.5 — type "help"'); document.getElementById('term-in').focus(); }
-        function closeTerm() { document.getElementById('term').classList.remove('open'); }
-
         // 9d. ตัวนับผู้เข้าชม (นับผ่าน backend วันละครั้งต่อเบราว์เซอร์)
         async function loadVisitCount() {
             const el = document.getElementById('visit-count'); if (!el) return;

@@ -391,13 +391,6 @@ button { cursor: pointer; background: none; border: 0; }
 .login-box .cal-quick button.on { background: var(--ink) !important; color: var(--paper) !important; }
 #cal-form > div { font-family: var(--mono) !important; font-size: .8rem !important; }
 
-/* ---------- terminal ---------- */
-#term { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(660px, 94vw); z-index: 4000; display: none; background: #0b0b0b; color: #3cff7a; border: 1.5px solid #3cff7a; box-shadow: 0 0 0 1px #000, 0 18px 50px rgba(0,0,0,.45); font-family: var(--pixel); font-size: 1.25rem; text-align: left; }
-#term.open { display: block; }
-#term .term-out { max-height: 280px; overflow-y: auto; padding: 12px 14px; white-space: pre-wrap; word-break: break-word; }
-#term .term-line { display: flex; gap: 8px; padding: 0 14px 12px; }
-#term input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: inherit; font: inherit; caret-color: #3cff7a; }
-
 /* ---------- floating ---------- */
 #admin-panel { position: fixed; right: 16px; bottom: 16px; z-index: 100; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 92vw; }
 #admin-panel button { font-family: var(--mono); font-size: .75rem; font-weight: 700; letter-spacing: .08em; padding: 7px 10px; border: 1.5px solid var(--ink); border-radius: var(--r); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
@@ -418,7 +411,6 @@ body:not(.edit-mode) #admin-panel:hover, body:not(.edit-mode) #admin-panel:focus
 .footer-bottom { max-width: var(--max); margin: 0 auto; padding: 16px var(--pad) 88px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; border-top: 1px solid var(--hair); font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; color: var(--ink-2); }
 .visit-counter { display: inline-flex; align-items: center; gap: 8px; }
 .visit-counter b { font-family: var(--pixel); font-size: 1.1rem; font-weight: 400; letter-spacing: 3px; background: var(--ink); color: #3cff7a; padding: 0 8px; border-radius: var(--r); }
-#term-open-link { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- admin helpers ---------- */
 .admin-hint { font-family: var(--mono); font-size: .75rem; line-height: 1.6; color: var(--accent); background: #eef4ff; border: 1px dashed var(--accent); border-radius: var(--r); padding: 10px 12px; margin-bottom: 16px; text-align: left; }
@@ -621,7 +613,6 @@ a, button, [role="button"], input, select, textarea, label { touch-action: manip
 .photo-play { min-width: 36px; min-height: 32px; }
 .photo-thumbs button { min-width: 44px; }
 .footer-col a { display: inline-flex; align-items: center; min-height: 32px; }
-#term-open-link { min-height: 32px; padding: 0 4px; }
 .bcard-list .contact-link { min-height: 24px; display: flex; align-items: center; }
 #archive-ext-link { min-height: 28px; display: inline-flex !important; align-items: center; }
 #archive-ext-link[style*="display:none"], #archive-ext-link[style*="display: none"] { display: none !important; }
