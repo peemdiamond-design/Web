@@ -45,7 +45,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="assets/css/site.css?v=9">
+    <link rel="stylesheet" href="assets/css/site.css?v=10">
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -315,6 +315,12 @@
                     <figcaption><span>USER: PEEM</span><span class="online">● ONLINE</span></figcaption>
                 </figure>
                 <div class="about-text-content">
+                    <div class="editable editable-block" id="roles-src" data-field="roles_list"></div>
+                    <ul class="role-tags" id="role-tags" aria-label="บทบาท"></ul>
+                    <div class="admin-hint list-admin">[!] แอดมิน: แท็กบทบาท · ใส่บทบาท และที่ไหน (ไม่ใส่ก็ได้) · ติ๊ก "ปัจจุบัน" = มีจุดเขียว
+                                <div class="fe-list" id="roles-editor"></div>
+                                <button type="button" class="action-btn sound-trigger fe-add" id="roles-add">[+] เพิ่มบทบาท</button>
+                            </div>
                     <div class="editable editable-block" id="about-details" data-field="about_details">> STATUS: ONLINE<br>> LOCATION: BANGKOK<br>> SKILLS: HTML, CSS, JS, FIREBASE<br><br>[ กรุณากรอกประวัติเพิ่มเติม... ]</div>
                     <div class="about-stats">
                                 <div class="about-stat"><b class="editable stat-num" id="stat1-num" data-field="stat1_num">4</b><span class="editable" id="stat1-label" data-field="stat1_label">โปรเจกต์ที่เปิดใช้จริง</span></div>
@@ -623,6 +629,6 @@
         </div>
     </div>
 
-    <script src="assets/js/app.js?v=9" defer></script>
+    <script src="assets/js/app.js?v=10" defer></script>
 </body>
 </html>

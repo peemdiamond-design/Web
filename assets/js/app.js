@@ -1216,6 +1216,19 @@
             });
         }
 
+        // แท็กบทบาทในหน้า About: บรรทัดละ 1 แท็ก รูปแบบ "[*] บทบาท | ที่ไหน" (* = ปัจจุบัน)
+        const roleItems = () => srcLines('roles-src').map(l => { const now = /^\*/.test(l); const [role = '', org = ''] = l.replace(/^\*\s*/, '').split('|').map(x => x.trim()); return { now, role, org }; }).filter(r => r.role);
+        function renderRoles() {
+            const ul = document.getElementById('role-tags'); if (!ul) return;
+            ul.replaceChildren();
+            roleItems().slice(0, 20).forEach(r => {
+                const li = el('li', 'role-tag' + (r.now ? ' now' : ''));
+                li.appendChild(el('b', '', r.role));
+                if (r.org) li.appendChild(el('span', 'at', r.org));
+                if (r.now) li.title = 'ปัจจุบัน';
+                ul.appendChild(li);
+            });
+        }
         function renderLinks() {
             const line = safeUrl(srcText('line-url').trim()), fab = document.getElementById('line-fab');
             fab.hidden = !line || line === 'https:///'; if (!fab.hidden) fab.href = line;
@@ -1228,7 +1241,7 @@
             document.body.classList.toggle('hero-busy', busy);
             const cb = document.getElementById('hero-busy-toggle'); if (cb) cb.checked = busy;
         }
-        function renderEditableLists() { renderPackages(); renderReviews(); renderReviewEditor(); renderDevlog(); renderLinks(); renderAdminEditors(); renderHeroBusy(); }
+        function renderEditableLists() { renderPackages(); renderReviews(); renderReviewEditor(); renderDevlog(); renderRoles(); renderLinks(); renderAdminEditors(); renderHeroBusy(); }
 
         // ================= 12a. ตัวแก้แบบเป็นช่องๆ สำหรับแอดมิน (เขียนกลับเป็นข้อความรูปแบบเดิม → ปุ่ม SAVE CONFIG ใช้ได้เหมือนเดิม) =================
         function writeSrc(id, text) {
@@ -1302,6 +1315,14 @@
             serialize: list => list.filter(x => x.name.trim()).map(x => `${feClean(x.name).replace(/\s+\d+$/, '')} ${x.value}`).join('\n'),
             after: () => renderSkills(false),
         });
+        const rolesEditor = makeListEditor({
+            box: 'roles-editor', add: 'roles-add', src: 'roles-src',
+            items: roleItems,
+            blank: () => ({ now: true, role: '', org: '' }),
+            fields: [ { key: 'role', ph: 'บทบาท เช่น ผู้ดูแลระบบ AI', max: 60 }, { key: 'org', ph: 'ของ/ที่ เช่น ชมรม XYZ (ไม่ใส่ก็ได้)', max: 60 }, { key: 'now', type: 'check', label: 'ปัจจุบัน' } ],
+            serialize: list => list.filter(r => r.role.trim()).map(r => `${r.now ? '* ' : ''}${feClean(r.role).replace(/^\*+\s*/, '')}${r.org.trim() ? ' | ' + feClean(r.org) : ''}`).join('\n'),
+            after: () => renderRoles(),
+        });
         const devlogEditor = makeListEditor({
             box: 'devlog-editor', add: 'devlog-add', src: 'devlog-src',
             items: () => srcText('devlog-src').split(/\n\s*-{3,}\s*\n/).map(x => x.trim()).filter(Boolean).map(p => { const [head, ...body] = p.split('\n'); const m = /^(\d{4}-\d{2}-\d{2})\s*\|\s*(.*)$/.exec(head.trim()); return { date: m ? m[1] : '', title: m ? m[2] : head, body: body.join('\n').trim() }; }),
@@ -1322,7 +1343,7 @@
         function initUrlInputs() {
             document.querySelectorAll('.fe-url').forEach(inp => inp.addEventListener('input', () => { writeSrc(inp.dataset.src, inp.value.trim()); syncUrlInputs(false); renderLinks(); }));
         }
-        function renderAdminEditors() { pkgEditor.render(); skillsEditor.render(); devlogEditor.render(); syncUrlInputs(true); }
+        function renderAdminEditors() { pkgEditor.render(); skillsEditor.render(); rolesEditor.render(); devlogEditor.render(); syncUrlInputs(true); }
 
         // ================= 12b. รีวิวจากลูกค้า: ฟอร์มส่ง + คิวรออนุมัติของแอดมิน =================
         let revFormStars = 0;
