@@ -677,3 +677,21 @@ a, button, [role="button"], input, select, textarea, label { touch-action: manip
   .pick-bar .btn { width: 100%; justify-content: center; }
   .client-grid .ph .pick { top: 6px; right: 6px; }
 }
+
+/* ---------- scroll FX: ไม้บรรทัดขวา + หัวข้อบิน (เปิดเฉพาะ html.sfx-on) ---------- */
+#sfx-ruler, #sfx-titles { display: none; }
+.sfx-on #sfx-ruler { display: block; position: fixed; top: var(--nav-h); bottom: 0; right: 0; width: 40px; z-index: 45; overflow: hidden; cursor: ns-resize; touch-action: none; user-select: none;
+  background: linear-gradient(to left, rgba(239,238,233,.92) 45%, rgba(239,238,233,0)); }
+.sfx-on #sfx-ruler.drag { cursor: grabbing; }
+.sfx-tape { position: absolute; inset: 0 0 auto 0; will-change: transform; }
+.sfx-tick { position: absolute; right: 0; width: 8px; height: 1px; background: var(--ink); opacity: .35; }
+.sfx-tick.major { width: 16px; opacity: .8; }
+.sfx-tick.major::before { content: attr(data-n); position: absolute; right: 20px; top: -6px; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--muted); }
+.sfx-mark { position: absolute; right: 0; width: 26px; height: 2px; background: var(--signal); }
+.sfx-pointer { position: absolute; left: 0; right: 0; top: 28px; height: 0; border-top: 1.5px solid var(--accent); }
+.sfx-pct { position: absolute; right: 2px; top: 3px; font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--accent); background: var(--paper); padding: 0 2px; }
+.sfx-on #sfx-titles:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 44; pointer-events: none; }
+.sfx-ch { position: absolute; left: 0; top: 0; font-family: var(--mono); font-weight: 700; line-height: 1; white-space: pre; color: var(--muted); will-change: transform, opacity;
+  text-shadow: 0 0 3px var(--paper), 0 0 8px var(--paper), 0 0 14px var(--paper); transition: color .25s; }
+.sfx-ch.on { color: var(--ink); }
+.sfx-hit { position: absolute; display: none; pointer-events: auto; background: none; border: 0; padding: 0; cursor: pointer; }
