@@ -1513,16 +1513,71 @@
                     const im = el('img'); im.loading = 'lazy'; im.alt = p.caption || ''; if (p.w && p.h) { im.width = p.w; im.height = p.h; }
                     im.src = clientPhotoUrl(p.id, 800); b.appendChild(im);
                     b.addEventListener('click', () => lbOpen(photos, i));
+                    const pk = el('button', 'pick'); pk.type = 'button'; pk.innerHTML = svgIcon('heart'); pk.dataset.id = p.id;
+                    pk.setAttribute('aria-label', `เลือกภาพที่ ${i + 1}`); pk.title = 'เลือกรูปนี้';
+                    pk.addEventListener('click', () => togglePick(p.id));
+                    wrap.dataset.id = p.id; wrap.appendChild(pk);
                     const dl = el('a', 'dl'); dl.innerHTML = svgIcon('download'); dl.href = clientDlUrl(p.id); dl.title = 'ดาวน์โหลดไฟล์ต้นฉบับ'; dl.setAttribute('aria-label', 'ดาวน์โหลดไฟล์ต้นฉบับ'); dl.setAttribute('download', '');
                     wrap.append(b, dl); grid.appendChild(wrap);
                 });
+                await initPicks(d.title, photos);
             } catch (err) {
                 clientToken = null; try { sessionStorage.removeItem('peem_client'); } catch (e) {}
                 document.getElementById('client-login').hidden = false; document.getElementById('client-album').hidden = true;
                 st.className = 'book-status err'; st.textContent = err.message || t('f_err');
             }
         }
+        // 14a. ลูกค้ากด ♥ เลือกรูป → ส่งรายการ (เก็บร่างไว้ในเครื่อง + ดึงรายการที่เคยส่งจากเซิร์ฟเวอร์)
+        let picks = new Set(), pickKey = '', pickIds = new Set();
+        const savePickDraft = () => { try { localStorage.setItem(pickKey, JSON.stringify({ ids: [...picks], note: document.getElementById('pick-note').value })); } catch (e) {} };
+        function syncPicks() {
+            document.querySelectorAll('#client-grid .ph').forEach(w => {
+                const on = picks.has(w.dataset.id);
+                w.classList.toggle('picked', on);
+                const b = w.querySelector('.pick'); if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = on ? 'ยกเลิกการเลือก' : 'เลือกรูปนี้'; }
+            });
+            const n = picks.size, bar = document.getElementById('pick-bar');
+            document.getElementById('pick-count').textContent = n ? `♥ เลือกแล้ว ${n} รูป` : '♥ กดหัวใจบนรูปที่ชอบ';
+            bar.classList.toggle('has-picks', n > 0);
+            document.getElementById('pick-send').disabled = !n;
+            const only = document.getElementById('pick-only');
+            if (!n && only.checked) only.checked = false;
+            document.getElementById('client-grid').classList.toggle('only-picked', only.checked);
+        }
+        function togglePick(id) { picks.has(id) ? picks.delete(id) : picks.add(id); savePickDraft(); syncPicks(); }
+        async function initPicks(title, photos) {
+            pickKey = 'peem_picks:' + title; pickIds = new Set(photos.map(p => p.id));
+            const st = document.getElementById('pick-status'); st.className = 'book-status'; st.textContent = '';
+            let draft = null; try { draft = JSON.parse(localStorage.getItem(pickKey) || 'null'); } catch (e) {}
+            let sent = null;
+            try { const r = await fetch(`${SERVER_URL}/client/picks?t=${encodeURIComponent(clientToken)}`); if (r.ok) sent = await r.json(); } catch (e) {}
+            const src = draft || sent || { ids: [], note: '' };
+            picks = new Set((src.ids || []).filter(id => pickIds.has(id)));
+            document.getElementById('pick-note').value = src.note || '';
+            if (sent && sent.sentAt) { st.className = 'book-status ok'; st.textContent = `✓ ส่งรายการล่าสุดแล้ว (${sent.ids.length} รูป · ${new Date(sent.sentAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}) · แก้แล้วกดส่งใหม่ได้`; }
+            document.getElementById('pick-bar').hidden = !photos.length;
+            syncPicks();
+        }
+        function initPickBar() {
+            document.getElementById('pick-only').addEventListener('change', syncPicks);
+            document.getElementById('pick-note').addEventListener('input', savePickDraft);
+            document.getElementById('pick-clear').addEventListener('click', () => { if (!confirm('ล้างรูปที่เลือกทั้งหมด?')) return; picks.clear(); savePickDraft(); syncPicks(); });
+            document.getElementById('pick-send').addEventListener('click', async () => {
+                const st = document.getElementById('pick-status'), btn = document.getElementById('pick-send');
+                if (!picks.size) return;
+                btn.disabled = true; st.className = 'book-status'; st.textContent = t('f_sending');
+                try {
+                    const r = await fetch(`${SERVER_URL}/client/picks`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: clientToken, ids: [...picks], note: document.getElementById('pick-note').value.trim() }) });
+                    const d = await r.json().catch(() => ({}));
+                    if (!r.ok) throw new Error(d.error || r.status);
+                    try { localStorage.removeItem(pickKey); } catch (e) {}
+                    st.className = 'book-status ok'; st.textContent = `✓ ส่งแล้ว ${d.count} รูป ช่างภาพได้รับรายการแล้ว · แก้แล้วกดส่งใหม่ได้`;
+                } catch (err) { st.className = 'book-status err'; st.textContent = err.message || t('f_err'); }
+                finally { btn.disabled = !picks.size; }
+            });
+        }
         function initClient() {
+            initPickBar();
             document.getElementById('client-login').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const st = document.getElementById('client-status'), code = document.getElementById('client-code').value.trim();
@@ -1539,7 +1594,7 @@
             });
             document.getElementById('client-logout').addEventListener('click', () => {
                 clientToken = null; try { sessionStorage.removeItem('peem_client'); } catch (e) {}
-                document.getElementById('client-grid').replaceChildren();
+                document.getElementById('client-grid').replaceChildren(); picks = new Set();
                 document.getElementById('client-album').hidden = true; document.getElementById('client-login').hidden = false;
             });
             if (clientToken) openClientAlbum();

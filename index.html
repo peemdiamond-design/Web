@@ -45,7 +45,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="assets/css/site.css?v=11">
+    <link rel="stylesheet" href="assets/css/site.css?v=12">
 </head>
 <body>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -60,6 +60,7 @@
         <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
         <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></symbol>
         <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></symbol>
         <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.6 6 .7-4.5 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.4 9.8l6-.7z"/></symbol>
     </svg>
     <a class="skip-link" href="#home">ข้ามไปเนื้อหา</a>
@@ -460,8 +461,20 @@
                                 <button type="button" class="action-btn alt sound-trigger" id="client-logout" data-i18n="client_logout">ออกจากอัลบั้ม</button>
                             </div>
                         </div>
-                        <p class="book-note" data-i18n="client_tip">กดรูปเพื่อดูเต็มจอ · กดปุ่มดาวน์โหลดที่มุมรูปเพื่อบันทึกไฟล์ต้นฉบับ</p>
+                        <p class="book-note" data-i18n="client_tip">กดรูปเพื่อดูเต็มจอ · กด ♥ เพื่อเลือกรูปที่ชอบ แล้วกด "ส่งรายการ" ด้านล่าง · ปุ่มดาวน์โหลดที่มุมรูปใช้บันทึกไฟล์ต้นฉบับ</p>
                         <div class="album-masonry client-grid" id="client-grid"></div>
+                        <div class="pick-bar" id="pick-bar" hidden>
+                            <div class="pick-bar-top">
+                                <span class="pick-count" id="pick-count" aria-live="polite">♥ 0</span>
+                                <label class="fe-check"><input type="checkbox" id="pick-only"> ดูเฉพาะที่เลือก</label>
+                                <button type="button" class="pick-clear" id="pick-clear">ล้างที่เลือก</button>
+                            </div>
+                            <textarea id="pick-note" rows="2" maxlength="500" placeholder="ข้อความถึงช่างภาพ (ไม่ใส่ก็ได้) เช่น รูปนี้ขอครอปแนวตั้ง"></textarea>
+                            <div class="pick-bar-bottom">
+                                <button type="button" class="btn btn-primary" id="pick-send"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg> ส่งรายการให้ช่างภาพ</button>
+                                <span class="book-status" id="pick-status" role="status"></span>
+                            </div>
+                        </div>
                     </div>
             </div>
         </main>
@@ -622,6 +635,6 @@
         </div>
     </div>
 
-    <script src="assets/js/app.js?v=11" defer></script>
+    <script src="assets/js/app.js?v=12" defer></script>
 </body>
 </html>
