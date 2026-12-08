@@ -54,9 +54,13 @@
     // ---------- 2. ไม้บรรทัดด้านขวา ----------
     const ruler = document.createElement('div');
     ruler.id = 'sfx-ruler'; ruler.setAttribute('aria-hidden', 'true');
-    ruler.innerHTML = '<div class="sfx-tape"></div><div class="sfx-pointer"><span class="sfx-pct">000%</span></div>';
-    const tape = ruler.querySelector('.sfx-tape'), pct = ruler.querySelector('.sfx-pct');
-    const TICK = 80, POINTER = 28;
+    // ตัวเลข % แบบล้อหมุน (odometer) 3 หลัก
+    const reel = '<span class="sfx-reel"><span>' + [...'0123456789'].map(d => `<i>${d}</i>`).join('') + '</span></span>';
+    ruler.innerHTML = `<div class="sfx-tape"></div><div class="sfx-pointer"><span class="sfx-pct">${reel}${reel}${reel}<b>%</b></span></div>`;
+    const tape = ruler.querySelector('.sfx-tape'), pointer = ruler.querySelector('.sfx-pointer');
+    const reels = [...ruler.querySelectorAll('.sfx-reel > span')];
+    const TICK = 80, PAD = 14;  // ระยะเว้นบน/ล่างของตัวชี้ในแถบ
+    let lastPct = -1;
     let tapeKey = '';
     function buildTape(marks) {
         const h = document.documentElement.scrollHeight;
@@ -71,16 +75,18 @@
         marks.forEach(m => { const t = document.createElement('span'); t.className = 'sfx-mark'; t.style.top = m.y + 'px'; frag.appendChild(t); });
         tape.replaceChildren(frag); tape.style.height = h + 'px';
     }
+    // แถบนี้ทำหน้าที่แทนแถบเลื่อน: กด = กระโดดไปตำแหน่งนั้น (นุ่ม), ลาก = เลื่อนตามนิ้วทันที
     let drag = null;
-    ruler.addEventListener('pointerdown', e => { drag = { y: e.clientY, s: scrollY, moved: false }; ruler.setPointerCapture(e.pointerId); ruler.classList.add('drag'); });
+    const yToScroll = y => { const r = ruler.getBoundingClientRect(); return clamp((y - r.top - PAD) / (r.height - PAD * 2)) * maxScroll(); };
+    ruler.addEventListener('pointerdown', e => { drag = { y: e.clientY, moved: false }; ruler.setPointerCapture(e.pointerId); ruler.classList.add('drag'); });
     ruler.addEventListener('pointermove', e => {
         if (!drag) return;
-        const dy = e.clientY - drag.y; if (Math.abs(dy) > 3) drag.moved = true;
-        if (drag.moved) { S.running = false; window.scrollTo({ top: clamp(drag.s - dy * 3, 0, maxScroll()), behavior: 'instant' }); }
+        if (Math.abs(e.clientY - drag.y) > 3) drag.moved = true;
+        if (drag.moved) { S.running = false; window.scrollTo({ top: yToScroll(e.clientY), behavior: 'instant' }); }
     });
     const endDrag = e => {
         if (!drag) return;
-        if (!drag.moved) scrollToY(scrollY + (e.clientY - ruler.getBoundingClientRect().top - POINTER));
+        if (!drag.moved) scrollToY(yToScroll(e.clientY));
         drag = null; ruler.classList.remove('drag');
     };
     ruler.addEventListener('pointerup', endDrag); ruler.addEventListener('pointercancel', () => { drag = null; ruler.classList.remove('drag'); });
@@ -129,7 +135,7 @@
     function slotPos(g, k, slot, W, H, i, n) {
         const right = W - 54;
         const sc = slot === 'list' ? LIST : slot === 'prev' ? PREV : 1;
-        const y = slot === 'list' ? H - 92 - (n - 1 - i) * 18 : slot === 'prev' ? navH() + 18 : navH() + 44;
+        const y = slot === 'list' ? H - 92 - (n - 1 - i) * 18 : slot === 'prev' ? navH() + 34 + 18 : navH() + 34 + 44;
         return { x: right - g.total * sc + g.letters[k].off * sc, y, sc };
     }
     function renderTitles(W, H) {
@@ -171,11 +177,39 @@
         });
     }
 
+    // ---------- 4. แถบหัวข้อติดใต้เมนู (ทุกขนาดจอ) ----------
+    const bar = document.createElement('div');
+    bar.id = 'sec-bar';
+    bar.innerHTML = '<span class="sb-idx"></span><span class="sb-title"></span><span class="sb-sub"></span><button type="button" class="sb-top" aria-label="กลับขึ้นบนสุด">TOP ↑</button>';
+    const sbIdx = bar.querySelector('.sb-idx'), sbTitle = bar.querySelector('.sb-title'), sbSub = bar.querySelector('.sb-sub');
+    bar.querySelector('.sb-top').addEventListener('click', () => scrollToY(0));
+    let barKey = '', lastTop = '';
+    function renderBar() {
+        const top = document.getElementById('topbar')?.getBoundingClientRect().bottom || navH();
+        const tv = Math.max(0, Math.round(top)) + 'px';
+        if (tv !== lastTop) { lastTop = tv; document.documentElement.style.setProperty('--sec-top', tv); }
+        const line = top + 34 + 8;
+        let cur = null;
+        activeMain()?.querySelectorAll('section').forEach(sec => {
+            const head = sec.querySelector(':scope > .block-head'); if (!head || sec.offsetParent === null) return;
+            const r = sec.getBoundingClientRect();
+            if (r.top <= line && r.bottom > line + 40) cur = { head, sec };
+        });
+        bar.classList.toggle('show', !!cur);
+        if (!cur) return;
+        const t = s => (cur.head.querySelector(s)?.textContent || '').replace(/\s+/g, ' ').trim();
+        const idx = t('.block-idx'), title = t('.block-title'), sub = t('.block-sub');
+        const key = idx + '|' + title + '|' + sub;
+        if (key === barKey) return; barKey = key;
+        sbIdx.textContent = idx ? `${idx} /` : ''; sbTitle.textContent = title; sbSub.textContent = sub;
+    }
+
     // ---------- วาดทุกเฟรมที่มีการเลื่อน ----------
     let queued = false;
     function schedule() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
     function frame() {
         queued = false;
+        renderBar();
         const on = fine.matches && wide.matches;
         document.documentElement.classList.toggle('sfx-on', on);
         if (!on) return;
@@ -186,17 +220,24 @@
         layer.hidden = !titlesOn;
         if (titlesOn) { if (key !== groupKey) { groupKey = key; buildGroups(ms); } renderTitles(W, H); }
         buildTape(ms.slice(1).map(m => m.el.getBoundingClientRect().top + scrollY - navH() - 12));
-        tape.style.transform = `translate3d(0, ${(POINTER - scrollY).toFixed(1)}px, 0)`;
-        const mx = maxScroll();
-        pct.textContent = String(Math.round(mx ? scrollY / mx * 100 : 0)).padStart(3, '0') + '%';
+        // ตัวชี้เลื่อนลงตามความคืบหน้า (เหมือน thumb ของแถบเลื่อน) ส่วนไม้บรรทัดเลื่อนผ่านตัวชี้ 1:1
+        const mx = maxScroll(), f = mx ? clamp(scrollY / mx) : 0;
+        const py = PAD + f * (ruler.clientHeight - PAD * 2);
+        pointer.style.transform = `translate3d(0, ${py.toFixed(1)}px, 0)`;
+        tape.style.transform = `translate3d(0, ${(py - scrollY).toFixed(1)}px, 0)`;
+        const n = Math.round(f * 100);
+        if (n !== lastPct) {
+            lastPct = n;
+            String(n).padStart(3, '0').split('').forEach((d, i) => { reels[i].style.transform = `translateY(${-d}em)`; });
+        }
     }
 
     function init() {
-        document.body.append(ruler, layer);
+        document.body.append(ruler, layer, bar);
         addEventListener('resize', () => { groupKey = ''; tapeKey = ''; schedule(); });
         new ResizeObserver(schedule).observe(document.body);
         // หัวข้อแก้ได้จาก Firestore/แอดมิน → ตรวจซ้ำเมื่อข้อความเปลี่ยน
-        new MutationObserver(recs => { if (recs.some(r => !layer.contains(r.target) && !ruler.contains(r.target))) schedule(); }).observe(document.body, { subtree: true, childList: true, characterData: true, attributeFilter: ['class', 'style'] });
+        new MutationObserver(recs => { if (recs.some(r => !layer.contains(r.target) && !ruler.contains(r.target) && !bar.contains(r.target))) schedule(); }).observe(document.body, { subtree: true, childList: true, characterData: true, attributeFilter: ['class', 'style'] });
         [reduce, fine, wide].forEach(q => q.addEventListener?.('change', () => { groupKey = ''; schedule(); }));
         if (document.fonts) document.fonts.ready.then(() => { groupKey = ''; schedule(); });
         schedule();

@@ -224,7 +224,7 @@
                 if (!isEdit && projectFilter !== 'all' && (projectFilter === 'award' ? !awards.length : meta.cat !== projectFilter)) return;
                 shown++;
 
-                const card = document.createElement('article'); card.className = 'pcard'; card.dataset.idx = index;
+                const card = document.createElement('article'); card.className = 'pcard'; card.dataset.idx = index; card.dataset.slug = projSlug(proj.name);
                 const thumb = document.createElement('div'); thumb.className = 'pcard-thumb';
                 const medalRow = renderMedals(proj, awards);
                 thumb.textContent = meta.cat === 'game' ? '▶' : meta.cat === 'iot' ? '⚙' : '⌘';
@@ -280,6 +280,12 @@
                     codeBtn.addEventListener('click', () => openTargetLinkStr(projectData[index].code));
                     actions.appendChild(codeBtn);
                 }
+                if (!isEdit && !isPlaceholder) {
+                    const sh = document.createElement('button'); sh.type = 'button'; sh.className = 'action-btn alt share-icon';
+                    sh.innerHTML = svgIcon('share'); sh.title = 'แชร์โปรเจกต์นี้'; sh.setAttribute('aria-label', `แชร์ ${proj.name}`);
+                    sh.addEventListener('click', () => shareLink({ title: `${proj.name} — PEEMCN25`, url: deepUrl('work/' + encodeURIComponent(projSlug(proj.name))) }, sh));
+                    actions.appendChild(sh);
+                }
                 if (isEdit) {
                     const delBtn = document.createElement('button');
                     delBtn.className = 'action-btn sound-trigger';
@@ -297,6 +303,7 @@
                 const empty = document.createElement('p'); empty.className = 'agenda-empty'; empty.textContent = '> NO PROJECTS IN THIS CATEGORY.';
                 container.appendChild(empty);
             }
+            if (pendingDeep) setTimeout(tryDeep, 30);
             document.getElementById('proj-filters').style.display = isEdit ? 'none' : '';
         }
         document.addEventListener('click', (e) => {
@@ -311,6 +318,36 @@
             switchTab(e, 'home');
             setTimeout(() => { const sec = document.getElementById('photo-section'); (sec && sec.style.display !== 'none' ? sec : document.getElementById('memories-section')).scrollIntoView({ block: 'start' }); }, 50);
         };
+        // ---- แชร์: มือถือใช้เมนูแชร์ของเครื่อง, คอมเปิดเมนูเล็ก (คัดลอกลิงก์ / LINE / Facebook / X) ----
+        const deepUrl = (hash) => location.origin + location.pathname + (hash ? '#' + hash : '');
+        let sharePop = null;
+        function closeShare() { if (sharePop) { sharePop.remove(); sharePop = null; } }
+        async function shareLink({ title, url }, anchor) {
+            if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title, url }); } catch (e) {} return; }
+            if (sharePop) { const same = sharePop._anchor === anchor; closeShare(); if (same) return; }
+            const u = encodeURIComponent(url), t = encodeURIComponent(title);
+            const pop = el('div', 'share-pop'); pop.setAttribute('role', 'menu'); pop._anchor = anchor;
+            const item = (icon, label, fn) => { const b = el('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = icon; b.appendChild(document.createTextNode(label)); b.addEventListener('click', fn); pop.appendChild(b); return b; };
+            const copy = item(svgIcon('link'), ' คัดลอกลิงก์', async () => {
+                try { await navigator.clipboard.writeText(url); } catch (e) { const ta = el('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+                copy.lastChild.textContent = ' คัดลอกแล้ว ✓'; setTimeout(closeShare, 900);
+            });
+            const open = (href) => () => { window.open(href, '_blank', 'noopener,width=600,height=560'); closeShare(); };
+            item('<b class="sh-ic line">L</b>', ' LINE', open(`https://social-plugins.line.me/lineit/share?url=${u}`));
+            item('<b class="sh-ic fb">f</b>', ' Facebook', open(`https://www.facebook.com/sharer/sharer.php?u=${u}`));
+            item('<b class="sh-ic x">X</b>', ' X', open(`https://twitter.com/intent/tweet?url=${u}&text=${t}`));
+            document.body.appendChild(pop); sharePop = pop;
+            const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+            const below = r.bottom + 8 + ph < innerHeight;
+            pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.right - pw)) + 'px';
+            pop.style.top = (below ? r.bottom + 8 : r.top - ph - 8) + 'px';
+            pop.querySelector('button').focus();
+        }
+        document.addEventListener('click', e => { if (sharePop && !sharePop.contains(e.target) && !e.target.closest('.share-btn, .share-icon')) closeShare(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
+        addEventListener('scroll', () => { if (sharePop) closeShare(); }, { passive: true });
+        document.addEventListener('click', e => { const b = e.target.closest('[data-share="site"]'); if (b) shareLink({ title: 'PEEMCN25 — Engineer / Photographer', url: deepUrl('') }, b); });
+
         window.goProjects = function(e) {
             switchTab(e, 'home');
             setTimeout(() => document.getElementById('proj-anchor').scrollIntoView({ block: 'start' }), 50);
@@ -673,6 +710,7 @@
                 card.addEventListener('click', () => openAlbum(al));
                 grid.appendChild(card);
             });
+            if (pendingDeep) tryDeep();
         }
         async function openAlbum(al) {
             const view = document.getElementById('album-view');
@@ -682,6 +720,10 @@
             head.querySelector('h3').textContent = al.title;
             head.querySelector('.meta').textContent = `${memDate(al.date)}  ·  ${al.count} PHOTOS`;
             head.querySelector('p').textContent = al.desc || '';
+            const sh = document.createElement('button'); sh.type = 'button'; sh.className = 'share-btn on-dark';
+            sh.innerHTML = `${svgIcon('share')} แชร์อัลบั้มนี้`;
+            sh.addEventListener('click', () => shareLink({ title: `${al.title} — PEEMCN25`, url: deepUrl('memories/' + encodeURIComponent(al.id)) }, sh));
+            head.appendChild(sh);
             const grid = document.createElement('div'); grid.className = 'album-masonry';
             grid.innerHTML = '<p class="agenda-empty" style="color:#c6c6c6">> LOADING...</p>';
             view.append(head, grid);
@@ -705,13 +747,32 @@
         window.closeGallery = function() { document.getElementById('galleryModal').classList.remove('active'); document.body.style.overflow = ''; }
         // เปลี่ยนหน้า + จำไว้ใน URL (#about ฯลฯ) ให้ปุ่ม Back ใช้ได้และส่งลิงก์ตรงหน้าได้
         const TABS = ['home', 'schedule', 'archive', 'about', 'contact', 'client'];
+        // ลิงก์ตรง: #work/<ชื่อโปรเจกต์> และ #memories/<id อัลบั้ม> → เปิดหน้าแรกแล้วเลื่อนไปที่การ์ด / เปิดอัลบั้ม
+        let pendingDeep = null;
+        const projSlug = name => String(name || '').toLowerCase().replace(/[^a-z0-9\u0e00-\u0e7f]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+        function tryDeep() {
+            if (!pendingDeep) return;
+            const { kind, key } = pendingDeep;
+            if (kind === 'work') {
+                const card = [...document.querySelectorAll('#dynamic-project-container .pcard')].find(c => c.dataset.slug === key);
+                if (!card) return;
+                pendingDeep = null;
+                card.scrollIntoView({ block: 'center' }); card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 2400);
+            } else if (kind === 'memories' && typeof memAlbums !== 'undefined' && memAlbums.length) {
+                const al = memAlbums.find(a => a.id === key); pendingDeep = null;
+                if (al) openAlbum(al);
+            }
+        }
         function showTab(tabId) {
+            const deep = /^(work|memories)\/(.+)$/.exec(String(tabId || ''));
+            if (deep) { let key = deep[2]; try { key = decodeURIComponent(key); } catch (e) {} pendingDeep = { kind: deep[1], key }; tabId = 'home'; }
             if (!TABS.includes(tabId)) tabId = 'home';
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', (b.getAttribute('onclick') || '').includes(`'${tabId}'`)));
             document.getElementById(tabId).classList.add('active');
             if (tabId === 'about') onProfileShown();
             window.scrollTo(0, 0);
+            if (pendingDeep) setTimeout(tryDeep, 60);
             // หน้า DATABASE: เปิดโฟลเดอร์แรกให้อัตโนมัติ แทนหน้าว่าง
             if (tabId === 'archive' && folderHistory.length === 0) {
                 const first = document.querySelector('.archive-sidebar .folder-btn');
