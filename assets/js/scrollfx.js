@@ -94,7 +94,7 @@
     // ---------- 3. หัวข้อที่ตัวอักษรบินจากรายการขวาล่าง → หัวข้อใหญ่ขวาบน ----------
     const layer = document.createElement('div');
     layer.id = 'sfx-titles'; layer.setAttribute('aria-hidden', 'true');
-    const B = 26, LIST = 0.54, PREV = 0.5;  // ขนาดตัวอักษร (px) และสเกลของแต่ละตำแหน่ง
+    const B = 26, LIST = 0.54;  // ขนาดตัวอักษร (px) และสเกลของแต่ละตำแหน่ง
     const ctx = document.createElement('canvas').getContext('2d');
     const seg = 'Segmenter' in Intl ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
     const graphemes = s => seg ? [...seg.segment(s)].map(x => x.segment) : [...s];
@@ -132,47 +132,42 @@
             return { m, letters, total, hit };
         });
     }
-    function slotPos(g, k, slot, W, H, i, n) {
-        const right = W - 54;
-        const sc = slot === 'list' ? LIST : slot === 'prev' ? PREV : 1;
-        const y = slot === 'list' ? H - 92 - (n - 1 - i) * 18 : slot === 'prev' ? navH() + 34 + 18 : navH() + 34 + 44;
-        return { x: right - g.total * sc + g.letters[k].off * sc, y, sc };
-    }
+    // สารบัญมุมขวาล่าง: หัวข้อที่กำลังอ่านอยู่ "บินออก" จากรายการ (ชื่อไปโชว์ที่แถบใต้เมนูแทน → ไม่ซ้ำกัน)
     function renderTitles(W, H) {
         const n = groups.length;
-        const tops = groups.map(g => g.m.el.getBoundingClientRect().top);
-        const t = tops.map((top, i) => i === 0 ? 1 : clamp((H * 0.82 - top) / (H * 0.5)));
-        const edge = W - 34;
+        // 0..1 = ชื่อนี้มองเห็นที่อื่นอยู่แล้วแค่ไหน (หัวข้อในหน้าโผล่บนจอ หรืออยู่บนแถบใต้เมนู)
+        const line = (document.getElementById('topbar')?.getBoundingClientRect().bottom || navH()) + 34;
+        const w = groups.map((g, i) => {
+            const el = g.m.el;
+            const head = i === 0 ? (el.querySelector('.page-head, .hero') || el) : el.querySelector(':scope > .block-head');
+            if (!head) return 0;
+            const hr = head.getBoundingClientRect();
+            if (i === 0) return clamp((hr.bottom - line) / 120) * clamp((H - hr.top) / 120);
+            const sr = el.getBoundingClientRect();
+            return clamp((H - hr.top) / 40 + 0.6) * clamp((sr.bottom - line - 40) / 30 + 1);   // ตรงกับจังหวะที่แถบปล่อยหัวข้อนี้
+        });
+        const edge = W - 34, right = W - 54;
+        let below = 0;   // จำนวนแถว (ทศนิยม) ที่อยู่ใต้หัวข้อนี้ → รายการหดเข้าหากันนุ่ม ๆ
+        const rows = new Array(n);
+        for (let i = n - 1; i >= 0; i--) { rows[i] = below; below += 1 - w[i]; }
         groups.forEach((g, i) => {
-            const tIn = t[i], tNext = t[i + 1] || 0, tGone = t[i + 2] || 0;
             const L = g.letters.length, spread = Math.min(0.22, 0.018 * L);
+            const y0 = H - 92 - rows[i] * 18;
             g.letters.forEach((l, k) => {
-                let x, y, sc, rot = 0, op;
-                if (tIn < 1) {
-                    const delay = spread * (1 - (L > 1 ? k / (L - 1) : 1));
-                    const p = ease(clamp((tIn - delay) / (1 - spread)));
-                    const a = slotPos(g, k, 'list', W, H, i, n), b = slotPos(g, k, 'active', W, H, i, n);
-                    const u = 1 - p;  // cubic bezier ผ่านขอบขวา → ตัวอักษรเรียงตั้งตามขอบจอระหว่างทาง
-                    x = u * u * u * a.x + 3 * u * u * p * edge + 3 * u * p * p * edge + p * p * p * b.x;
-                    y = u * u * u * a.y + 3 * u * u * p * a.y + 3 * u * p * p * b.y + p * p * p * b.y;
-                    sc = lerp(a.sc, b.sc, p); rot = -90 * clamp(Math.sin(Math.PI * p) * 1.7);
-                    op = lerp(0.55, 1, p);
-                } else {
-                    const p = ease(tNext);
-                    const a = slotPos(g, k, 'active', W, H, i, n), b = slotPos(g, k, 'prev', W, H, i, n);
-                    x = lerp(a.x, b.x, p); y = lerp(a.y, b.y, p) - 14 * tGone; sc = lerp(a.sc, b.sc, p);
-                    op = lerp(1, 0.5, p) * (1 - tGone);
-                }
-                l.s.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
-                l.s.style.opacity = op.toFixed(3);
-                l.s.classList.toggle('on', tIn >= 1 && tNext < 0.5);
+                const delay = spread * (L > 1 ? k / (L - 1) : 0);
+                const p = ease(clamp((w[i] - delay) / (1 - spread)));
+                const ax = right - g.total * LIST + l.off * LIST, ay = y0;
+                const bx = edge, by = y0 - 160;
+                const u = 1 - p;  // โค้งไปเกาะขอบขวาแล้วลอยขึ้น พร้อมจางหาย
+                const x = u * u * ax + 2 * u * p * edge + p * p * bx;
+                const y = u * u * ay + 2 * u * p * ay + p * p * by;
+                const rot = -90 * clamp(p * 1.6);
+                l.s.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${rot.toFixed(1)}deg) scale(${LIST})`;
+                l.s.style.opacity = ((1 - p) * 0.75).toFixed(3);
             });
-            // พื้นที่กด: ใช้ได้เมื่อหัวข้ออยู่นิ่งในรายการหรือตำแหน่งก่อนหน้า
-            const settled = tIn <= 0 ? 'list' : (tIn >= 1 && tNext >= 1 && tGone < 0.5) ? 'prev' : null;
-            if (settled) {
-                const sc = settled === 'list' ? LIST : PREV, p0 = slotPos(g, 0, settled, W, H, i, n);
-                const w = g.total * sc, h = B * sc + 6;
-                Object.assign(g.hit.style, { display: 'block', left: (W - 54 - w - 4) + 'px', top: (p0.y - h / 2) + 'px', width: (w + 8) + 'px', height: h + 'px' });
+            if (w[i] < 0.3) {
+                const wd = g.total * LIST, h = B * LIST + 6;
+                Object.assign(g.hit.style, { display: 'block', left: (right - wd - 4) + 'px', top: (y0 - h / 2) + 'px', width: (wd + 8) + 'px', height: h + 'px' });
             } else g.hit.style.display = 'none';
         });
     }
@@ -188,12 +183,12 @@
         const top = document.getElementById('topbar')?.getBoundingClientRect().bottom || navH();
         const tv = Math.max(0, Math.round(top)) + 'px';
         if (tv !== lastTop) { lastTop = tv; document.documentElement.style.setProperty('--sec-top', tv); }
-        const line = top + 34 + 8;
+        const line = top + 34;
         let cur = null;
         activeMain()?.querySelectorAll('section').forEach(sec => {
             const head = sec.querySelector(':scope > .block-head'); if (!head || sec.offsetParent === null) return;
-            const r = sec.getBoundingClientRect();
-            if (r.top <= line && r.bottom > line + 40) cur = { head, sec };
+            // แถบรับช่วงต่อเมื่อหัวข้อในหน้าเลื่อนลอดใต้แถบไปแล้วเท่านั้น → เห็นชื่อหัวข้อทีละที่
+            if (head.getBoundingClientRect().bottom <= line && sec.getBoundingClientRect().bottom > line + 40) cur = { head, sec };
         });
         bar.classList.toggle('show', !!cur);
         if (!cur) return;
