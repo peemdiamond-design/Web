@@ -332,10 +332,11 @@
                 try { await navigator.clipboard.writeText(url); } catch (e) { const ta = el('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
                 copy.lastChild.textContent = ' คัดลอกแล้ว ✓'; setTimeout(closeShare, 900);
             });
+            const brand = n => `<svg class="sh-logo" aria-hidden="true"><use href="#b-${n}"/></svg>`;   // โลโก้จริงของแต่ละแพลตฟอร์ม
             const open = (href) => () => { window.open(href, '_blank', 'noopener,width=600,height=560'); closeShare(); };
-            item('<b class="sh-ic line">L</b>', ' LINE', open(`https://social-plugins.line.me/lineit/share?url=${u}`));
-            item('<b class="sh-ic fb">f</b>', ' Facebook', open(`https://www.facebook.com/sharer/sharer.php?u=${u}`));
-            item('<b class="sh-ic x">X</b>', ' X', open(`https://twitter.com/intent/tweet?url=${u}&text=${t}`));
+            item(brand('line'), ' LINE', open(`https://social-plugins.line.me/lineit/share?url=${u}`));
+            item(brand('facebook'), ' Facebook', open(`https://www.facebook.com/sharer/sharer.php?u=${u}`));
+            item(brand('x'), ' X', open(`https://twitter.com/intent/tweet?url=${u}&text=${t}`));
             document.body.appendChild(pop); sharePop = pop;
             const r = anchor.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
             const below = r.bottom + 8 + ph < innerHeight;
