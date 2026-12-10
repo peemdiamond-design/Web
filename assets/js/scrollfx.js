@@ -103,10 +103,10 @@
         const main = activeMain(); if (!main) return [];
         const out = [];
         const head = main.querySelector('.page-title');
-        out.push({ el: main, src: main.id === 'home' ? null : head, label: main.id === 'home' ? 'HOME' : (head ? head.textContent : main.id) });
+        out.push({ el: main, src: main.id === 'home' ? null : head, label: main.id === 'home' ? 'HOME' : (head ? titleText(head) : main.id) });
         main.querySelectorAll('section .block-title').forEach(t => {
             const sec = t.closest('section');
-            if (sec && sec.offsetParent !== null) out.push({ el: sec, src: t, label: t.textContent });
+            if (sec && sec.offsetParent !== null) out.push({ el: sec, src: t, label: titleText(t) });
         });
         return out.map(m => ({ ...m, label: m.label.replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 22) })).filter(m => m.label);
     }
@@ -139,19 +139,34 @@
         return { x: right - g.total * sc + g.letters[k].off * sc, y, sc };
     }
     // ตำแหน่งกลางของตัวอักษรแต่ละตัวในหัวข้อจริงบนหน้า (วัดทีละตัวด้วย Range)
+    // อ่านชื่อจากหัวข้อ: <br> นับเป็นเว้นวรรค (เช่น LET'S WORK<br>TOGETHER)
+    function titleText(el) {
+        let t = '';
+        el.childNodes.forEach(n => { t += n.nodeType === 3 ? n.textContent : n.nodeName === 'BR' ? ' ' : n.textContent; });
+        return t;
+    }
+    // ตำแหน่งกลางของตัวอักษรแต่ละตัวในหัวข้อจริงบนหน้า (วัดทีละตัวด้วย Range ข้ามทุก text node/บรรทัด)
     function glyphRects(el, L) {
-        const tn = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
-        if (!tn) return null;
-        const txt = tn.textContent, out = [], r = document.createRange();
-        let i = 0;
-        while (i < txt.length && /\s/.test(txt[i])) i++;
-        for (const g of graphemes(txt.slice(i).replace(/\s+/g, ' ').trim()).slice(0, L)) {
-            while (i < txt.length && /\s/.test(txt[i]) && g !== ' ') i++;
-            const end = Math.min(txt.length, i + g.length);
-            r.setStart(tn, i); r.setEnd(tn, end); i = end;
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), chars = [];
+        for (let n = w.nextNode(); n; n = w.nextNode()) {
+            if (n.nodeName === 'BR') { chars.push({ g: ' ' }); continue; }
+            if (n.nodeType !== 3) continue;
+            const txt = n.textContent; let i = 0;
+            for (const g of graphemes(txt)) { chars.push({ n, i, j: i + g.length, g }); i += g.length; }
+        }
+        const r = document.createRange(), out = [];
+        let prevSpace = true;
+        for (const c of chars) {
+            const sp = /^\s+$/.test(c.g);
+            if (sp) { if (!prevSpace && out.length) out.push(null); prevSpace = true; continue; }   // เว้นวรรค/ขึ้นบรรทัด = 1 ช่อง
+            prevSpace = false;
+            r.setStart(c.n, c.i); r.setEnd(c.n, c.j);
             const b = r.getBoundingClientRect();
             out.push({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
+            if (out.length >= L) break;
         }
+        // ช่องว่างใช้ตำแหน่งกึ่งกลางระหว่างตัวหน้า-ตัวหลัง
+        out.forEach((p, k) => { if (!p) { const a = out[k - 1], b = out[k + 1] || a; out[k] = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; } });
         return out.length === L ? out : null;
     }
     function setSrcHidden(el, hide) {

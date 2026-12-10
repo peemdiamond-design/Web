@@ -732,4 +732,5 @@ html.sfx-on::-webkit-scrollbar { display: none; }
 #sec-bar .sb-sub { margin-left: auto; color: var(--muted); text-transform: none; letter-spacing: 0; font-family: var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 #sec-bar .sb-top { flex: none; min-height: 28px; padding: 0 8px; border: 1px solid var(--ink); border-radius: var(--r); font-family: var(--mono); font-size: .75rem; color: var(--ink); }
 .sfx-on #sec-bar { right: 40px; }
+.sfx-on #sec-bar .sb-title { display: none; }  /* จอใหญ่: ชื่อหัวข้ออยู่มุมขวาบนแล้ว */
 @media (max-width: 640px) { #sec-bar .sb-sub { display: none; } #sec-bar .sb-top { margin-left: auto; } }
