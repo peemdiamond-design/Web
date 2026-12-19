@@ -1,0 +1,59 @@
+{
+  "size": {
+    "width": 2500,
+    "height": 1686
+  },
+  "selected": true,
+  "name": "CN25 Hub Permanent Menu",
+  "chatBarText": "เมนู CN25",
+  "areas": [
+    {
+      "bounds": { "x": 0, "y": 0, "width": 833, "height": 843 },
+      "action": {
+        "type": "uri",
+        "label": "ตารางเรียนและสอบ",
+        "uri": "https://web.peemcn25.dev/#schedule"
+      }
+    },
+    {
+      "bounds": { "x": 833, "y": 0, "width": 834, "height": 843 },
+      "action": {
+        "type": "uri",
+        "label": "คลังไฟล์เรียน",
+        "uri": "https://web.peemcn25.dev/#archive"
+      }
+    },
+    {
+      "bounds": { "x": 1667, "y": 0, "width": 833, "height": 843 },
+      "action": {
+        "type": "uri",
+        "label": "ผลงานและแพ็กเกจ",
+        "uri": "https://web.peemcn25.dev/"
+      }
+    },
+    {
+      "bounds": { "x": 0, "y": 843, "width": 833, "height": 843 },
+      "action": {
+        "type": "uri",
+        "label": "จองคิวและติดต่อ",
+        "uri": "https://web.peemcn25.dev/#contact"
+      }
+    },
+    {
+      "bounds": { "x": 833, "y": 843, "width": 834, "height": 843 },
+      "action": {
+        "type": "uri",
+        "label": "รับรูปงานลูกค้า",
+        "uri": "https://web.peemcn25.dev/#client"
+      }
+    },
+    {
+      "bounds": { "x": 1667, "y": 843, "width": 833, "height": 843 },
+      "action": {
+        "type": "uri",
+        "label": "ทำเนียบรุ่น CN25",
+        "uri": "https://cn25.peemcn25.dev/"
+      }
+    }
+  ]
+}
