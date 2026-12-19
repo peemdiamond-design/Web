@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>CN25 Notification — Profile Picture (1024×1024)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1024px;
+      height: 1024px;
+      overflow: hidden;
+      background: #efeee9;
+      -webkit-font-smoothing: antialiased;
+    }
+    .stage {
+      width: 1024px;
+      height: 1024px;
+      background-color: #efeee9;
+      background-image: radial-gradient(rgba(20, 20, 20, 0.11) 2.5px, transparent 2.5px);
+      background-size: 32px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* 2x2 Keycap grid centered safely inside LINE's circular crop (diameter ~700px max diagonal) */
+    /* A 540x540 square has diagonal = 540 * 1.414 = 763px (radius 382px < 512px) — tons of safe margin! */
+    .grid {
+      display: grid;
+      grid-template-columns: 266px 266px;
+      grid-template-rows: 266px 266px;
+      gap: 32px;
+      transform: translate(-8px, -8px); /* visually center including 16px bottom-right shadow */
+    }
+
+    .key {
+      width: 266px;
+      height: 266px;
+      border-radius: 36px;
+      border: 14px solid #141414;
+      background: #fbfaf7;
+      box-shadow: 18px 18px 0 #141414;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IBM Plex Mono', 'SF Mono', Menlo, monospace;
+      font-weight: 700;
+      font-size: 164px;
+      line-height: 1;
+      color: #141414;
+      position: relative;
+    }
+
+    .key-blue {
+      background: #0f62fe;
+      color: #ffffff;
+    }
+
+    .key-orange {
+      background: #ff5a1f;
+      color: #ffffff;
+    }
+
+    /* Signature notification square dot on top-right of 'N' keycap? No, keep it super clean like logo-keycaps.png! */
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="grid">
+      <div class="key">C</div>
+      <div class="key">N</div>
+      <div class="key key-blue">2</div>
+      <div class="key key-orange">5</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>CN25 Hub — Add Friend Poster (A4 · 1754×2480)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans+Thai:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --paper: #efeee9;
+      --paper-2: #e5e3dc;
+      --surface: #fbfaf7;
+      --ink: #141414;
+      --ink-2: #3d3d3b;
+      --muted: #5f5e59;
+      --accent: #0f62fe;
+      --signal: #ff5a1f;
+      --line: #06c755;
+      --ok: #1f9d55;
+      --mono: 'IBM Plex Mono', 'SF Mono', Menlo, monospace;
+      --sans: 'IBM Plex Sans Thai', 'Sukhumvit Set', -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1754px;
+      height: 2480px;
+      overflow: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .poster {
+      width: 1754px;
+      height: 2480px;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(20, 20, 20, 0.11) 2.5px, transparent 2.5px);
+      background-size: 36px 36px;
+      padding: 68px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .frame {
+      flex: 1;
+      border: 8px solid var(--ink);
+      background: rgba(239, 238, 233, 0.65);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 48px;
+      background: var(--paper-2);
+      border-bottom: 6px solid var(--ink);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.1em;
+    }
+
+    .topbar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .live-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--line);
+      box-shadow: 0 0 0 7px rgba(6, 199, 85, 0.24);
+    }
+
+    .line-pill {
+      background: var(--line);
+      color: #ffffff;
+      padding: 8px 22px;
+      border-radius: 999px;
+      border: 4px solid var(--ink);
+      font-size: 24px;
+      letter-spacing: 0.08em;
+    }
+
+    /* Main content */
+    .content {
+      flex: 1;
+      padding: 58px 64px 52px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 44px;
+    }
+
+    /* Hero section */
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 54px;
+    }
+
+    .keycaps {
+      display: grid;
+      grid-template-columns: 126px 126px;
+      grid-template-rows: 126px 126px;
+      gap: 16px;
+      flex: none;
+    }
+
+    .key {
+      width: 126px;
+      height: 126px;
+      border-radius: 18px;
+      border: 7px solid var(--ink);
+      background: var(--surface);
+      box-shadow: 9px 9px 0 var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 74px;
+      line-height: 1;
+    }
+
+    .key-blue { background: var(--accent); color: #ffffff; }
+    .key-orange { background: var(--signal); color: #ffffff; }
+
+    .hero-text {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .title {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 124px;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+    }
+
+    .caret { color: var(--signal); }
+
+    .subtitle {
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--ink-2);
+      line-height: 1.3;
+    }
+
+    /* QR Centerpiece */
+    .qr-card {
+      background: var(--surface);
+      border: 7px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 16px 16px 0 var(--ink);
+      padding: 52px 58px;
+      display: flex;
+      align-items: center;
+      gap: 60px;
+    }
+
+    .qr-box {
+      width: 520px;
+      height: 520px;
+      padding: 26px;
+      background: #ffffff;
+      border: 7px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 10px 10px 0 var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-info {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .scan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      align-self: flex-start;
+      background: var(--line);
+      color: #ffffff;
+      border: 5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 7px 7px 0 var(--ink);
+      padding: 12px 26px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 30px;
+      letter-spacing: 0.08em;
+    }
+
+    .qr-heading {
+      font-size: 62px;
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--ink);
+    }
+
+    .qr-desc {
+      font-size: 34px;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .id-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--paper);
+      border: 5px solid var(--ink);
+      border-radius: 16px;
+      padding: 20px 30px;
+      margin-top: 8px;
+    }
+
+    .id-label {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 26px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .id-val {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 46px;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    /* Feature Grid */
+    .feat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid var(--ink);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .feat-head h2 {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 34px;
+      letter-spacing: 0.08em;
+    }
+
+    .feat-head span {
+      font-size: 30px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .feat {
+      background: var(--surface);
+      border: 5px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 8px 8px 0 var(--ink);
+      padding: 28px 32px;
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+    }
+
+    .feat-idx {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 30px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 4px solid var(--ink);
+      background: var(--paper-2);
+      flex: none;
+      line-height: 1;
+    }
+
+    .feat-blue .feat-idx { background: var(--accent); color: #ffffff; }
+    .feat-orange .feat-idx { background: var(--signal); color: #ffffff; }
+    .feat-dark .feat-idx { background: var(--ink); color: #ffffff; }
+
+    .feat-title {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .feat-sub {
+      font-size: 27px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Bottom Footer Bar */
+    .footer {
+      background: var(--ink);
+      color: var(--surface);
+      padding: 36px 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 30px;
+      letter-spacing: 0.1em;
+    }
+
+    .footer-right {
+      color: rgba(251, 250, 247, 0.72);
+      font-size: 26px;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster">
+    <div class="frame">
+      <div class="topbar">
+        <span class="topbar-left"><span class="live-dot"></span>C:\101_STUDIO\CN25_HUB</span>
+        <span class="line-pill">LINE OFFICIAL ACCOUNT</span>
+      </div>
+
+      <div class="content">
+        <!-- Hero -->
+        <div class="hero">
+          <div class="keycaps">
+            <div class="key">C</div>
+            <div class="key">N</div>
+            <div class="key key-blue">2</div>
+            <div class="key key-orange">5</div>
+          </div>
+          <div class="hero-text">
+            <div class="eyebrow">PEEMCN25 · TU RANGSIT · 101 STUDIO</div>
+            <div class="title">&gt; CN25 HUB<span class="caret">_</span></div>
+            <div class="subtitle">รวมตารางเรียน คลังไฟล์ ผลงาน &amp; จองคิว ในแชทเดียว</div>
+          </div>
+        </div>
+
+        <!-- Scannable QR Card -->
+        <div class="qr-card">
+          <div class="qr-box" id="qr-target"></div>
+          <div class="qr-info">
+            <div class="scan-badge">SCAN TO ADD FRIEND ↗</div>
+            <div class="qr-heading">สแกน QR Code<br>เพื่อเพิ่มเพื่อนเลย!</div>
+            <div class="qr-desc">เข้าถึงทุกเมนูบนเว็บได้ทันทีผ่าน Rich Menu ในแอป LINE ไม่ต้องจำลิงก์</div>
+            <div class="id-box">
+              <span class="id-label">LINE ID</span>
+              <span class="id-val">@057growt</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Features -->
+        <div>
+          <div class="feat-head">
+            <h2>WHAT'S INSIDE // 6 QUICK MENUS</h2>
+            <span>กดใช้งานได้ทันทีจากแถบเมนูด้านล่างแชท</span>
+          </div>
+          <div class="feat-grid">
+            <div class="feat feat-blue">
+              <span class="feat-idx">01</span>
+              <div>
+                <div class="feat-title">ตารางเรียน · สอบ</div>
+                <div class="feat-sub">เช็กตารางเรียน สอบ และกำหนดส่งงาน</div>
+              </div>
+            </div>
+            <div class="feat feat-orange">
+              <span class="feat-idx">02</span>
+              <div>
+                <div class="feat-title">คลังไฟล์เรียน</div>
+                <div class="feat-sub">ซอร์สโค้ด ข้อสอบ และโฟลเดอร์ Top Secret</div>
+              </div>
+            </div>
+            <div class="feat">
+              <span class="feat-idx">03</span>
+              <div>
+                <div class="feat-title">ผลงาน &amp; แพ็กเกจ</div>
+                <div class="feat-sub">เว็บ · เกม · IoT · ภาพถ่าย · ราคาเริ่มต้น</div>
+              </div>
+            </div>
+            <div class="feat feat-blue">
+              <span class="feat-idx">04</span>
+              <div>
+                <div class="feat-title">จองคิว · ติดต่อ</div>
+                <div class="feat-sub">จองถ่ายภาพ สอบถามงานเว็บ ตอบใน 24 ชม.</div>
+              </div>
+            </div>
+            <div class="feat feat-dark">
+              <span class="feat-idx">05</span>
+              <div>
+                <div class="feat-title">รับรูปงานลูกค้า</div>
+                <div class="feat-sub">ใส่รหัสอัลบั้ม เลือกรูป และโหลดต้นฉบับ</div>
+              </div>
+            </div>
+            <div class="feat">
+              <span class="feat-idx">06</span>
+              <div>
+                <div class="feat-title">ทำเนียบรุ่น CN25</div>
+                <div class="feat-sub">รายชื่อและข้อมูลเพื่อนร่วมรุ่น CN25</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <span>WEB.PEEMCN25.DEV</span>
+        <span class="footer-right">LINE.ME/R/TI/P/@057GROWT</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const qr = qrcode(0, 'M');
+      qr.addData('https://line.me/R/ti/p/@057growt');
+      qr.make();
+      const svgTag = qr.createSvgTag({ cellSize: 12, margin: 0, scalable: true });
+      document.getElementById('qr-target').innerHTML = svgTag;
+    })();
+  </script>
+</body>
+</html>

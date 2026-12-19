@@ -1809,7 +1809,7 @@
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 const fields = (await r.json()).fields || {};
                 const data = {}; Object.keys(fields).forEach(k => data[k] = fsValue(fields[k]));
-                document.querySelectorAll('.editable').forEach(el => { const f = el.getAttribute('data-field'); if (f && typeof data[f] === 'string') el.innerHTML = sanitizeRich(data[f]); });
+                document.querySelectorAll('.editable').forEach(el => { const f = el.getAttribute('data-field'); if (f && typeof data[f] === 'string' && (f !== 'line_url' || data[f].trim())) el.innerHTML = sanitizeRich(data[f]); });
                 if (data.schedule_list) { try { scheduleData = JSON.parse(data.schedule_list); } catch(e) { scheduleData = []; } }
                 if (data.project_list) { try { projectData = JSON.parse(data.project_list); } catch(e) {} }
             } catch (error) { console.error("โหลดข้อมูลล้มเหลว:", error); }
