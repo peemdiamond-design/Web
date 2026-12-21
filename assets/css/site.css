@@ -410,8 +410,6 @@ button { cursor: pointer; background: none; border: 0; }
 #admin-panel #save-btn { background: var(--ok); color: #fff; }
 body:not(.edit-mode) #admin-panel { opacity: .55; transition: opacity .2s; }
 body:not(.edit-mode) #admin-panel:hover, body:not(.edit-mode) #admin-panel:focus-within { opacity: 1; }
-#line-fab { position: fixed; left: 16px; bottom: 16px; z-index: 90; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px 9px 10px; background: #06c755; color: #fff; text-decoration: none; font-family: var(--mono); font-size: .8rem; font-weight: 700; letter-spacing: .06em; border: 1.5px solid var(--ink); border-radius: 999px; box-shadow: var(--shadow-sm); }
-#line-fab:hover { transform: translateY(-2px); }
 
 /* ---------- footer ---------- */
 .site-footer { margin-top: clamp(64px, 9vw, 110px); border-top: 1.5px solid var(--ink); background: var(--paper-2); }

@@ -1258,9 +1258,8 @@
             });
         }
         function renderLinks() {
-            const line = safeUrl(srcText('line-url').trim()), fab = document.getElementById('line-fab');
-            fab.hidden = !line || line === 'https:///'; if (!fab.hidden) fab.href = line;
-            const bl = document.getElementById('bcard-line'); if (bl) { bl.hidden = fab.hidden; if (!fab.hidden) document.getElementById('bcard-line-link').href = line; }
+            const line = safeUrl(srcText('line-url').trim()), hasLine = !!line && line !== 'https:///';
+            const bl = document.getElementById('bcard-line'); if (bl) { bl.hidden = !hasLine; if (hasLine) document.getElementById('bcard-line-link').href = line; }
             const cv = safeUrl(srcText('resume-url').trim()), rb = document.getElementById('resume-btn');
             rb.hidden = !cv || cv === 'https:///'; if (!rb.hidden) rb.href = cv;
         }
